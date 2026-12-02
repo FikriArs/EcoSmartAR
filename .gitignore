@@ -1,0 +1,74 @@
+# =========================
+# Unity Generated Folders
+# =========================
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+
+# Unity Crash / Asset Store caches
+crashlytics-build.properties
+
+# =========================
+# IDEs & OS Junk
+# =========================
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# =========================
+# Blender & Python Cache
+# =========================
+*.blend1
+*.blend2
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# =========================
+# Large Binaries (>100 MB) -> Share via Google Drive
+# =========================
+GDrive_Staging/
+**/com.ptc.vuforia.engine*.tgz
+*VuforiaEngine*.unitypackage
+*.apk
+*.aab
+*.ipa
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Explicitly allow the small Vuforia Marker Target Database (~1-2 MB)
+!Vuforia_Markers/Database_UnityPackage/*.unitypackage

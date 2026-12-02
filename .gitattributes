@@ -1,2 +1,11 @@
-# Auto detect text files and perform LF normalization
+# Auto detect text files and normalize LF line endings
 * text=auto
+
+# Binary 3D, image, document, and Unity package assets
+*.fbx binary
+*.blend binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.docx binary
+*.unitypackage binary
