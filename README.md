@@ -18,7 +18,8 @@ Proyek Tugas Besar Mata Kuliah Sistem Multimedia — **Kelompok - Kelas B**
   - `Printable_Sheets_A4/` — 5 lembar A4 siap cetak untuk pengujian kamera & demo.
   - `Database_UnityPackage/` — Tempat menyimpan `.unitypackage` database hasil unduhan dari Vuforia.
 - **`Source_Files/`** — File sumber Blender (`.blend`), skrip generator Python, dan foto/logo referensi UNTIRTA.
-- **`Docs/`** — Laporan `.docx` (`Laporan_Tahapan_Tugas_Besar_EcoSmartAR_KelasB.docx`), daftar deskripsi + script Unity (`Data_Deskripsi_Sampah_FT_UNTIRTA.md`), panduan setup (`UNITY_AND_VUFORIA_GUIDE.md`), dan gambar mockup/preview.
+- **`Laporan/`** — Laporan `.docx` (`Laporan_Tahapan_Tugas_Besar_EcoSmartAR_KelasB.docx`), proposal awal (`Referensi_Proposal_Awal_KelasB.docx`), dan slide acuan tahapan tugas besar (`Referensi_Slide_Tahapan_Tugas_Besar.jpg`).
+- **`Docs/`** — Daftar deskripsi + script Unity (`Data_Deskripsi_Sampah_FT_UNTIRTA.md`), panduan setup (`UNITY_AND_VUFORIA_GUIDE.md`), dan gambar mockup/preview.
 - **`GDrive_Staging/`** — Folder lokal *(di-ignore Git)* untuk file besar (>100 MB) seperti Vuforia Engine SDK `.tgz`, build `.apk`, dan video `.mp4` sebelum diunggah ke Google Drive.
 
 ## Mulai Cepat

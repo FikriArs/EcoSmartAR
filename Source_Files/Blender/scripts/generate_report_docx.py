@@ -24,7 +24,7 @@ ROOT = Path(r"E:\EcoSmartAR")
 DOCS_DIR = ROOT / "Docs"
 IMG_DIR = DOCS_DIR / "images"
 REF_DIR = ROOT / "Source_Files" / "Reference"
-OUT_DOCX = DOCS_DIR / "Laporan_Tahapan_Tugas_Besar_EcoSmartAR_KelasB.docx"
+OUT_DOCX = ROOT / "Laporan" / "Laporan_Tahapan_Tugas_Besar_EcoSmartAR_KelasB.docx"
 
 GREEN_DARK = RGBColor(24, 92, 42)
 SLATE_DARK = RGBColor(38, 46, 42)
