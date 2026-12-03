@@ -57,11 +57,13 @@ __pycache__/
 *.egg-info/
 
 # =========================
-# Large Binaries (>100 MB) -> Share via Google Drive
+# Large Binaries (>100 MB) & Secrets -> Share via Google Drive / Local Only
 # =========================
 GDrive_Staging/
 **/com.ptc.vuforia.engine*.tgz
 *VuforiaEngine*.unitypackage
+**/VuforiaConfiguration.asset
+**/VuforiaConfiguration.asset.meta
 *.apk
 *.aab
 *.ipa

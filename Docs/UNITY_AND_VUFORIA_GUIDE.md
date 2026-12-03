@@ -18,15 +18,18 @@
 
 ---
 
-## B. Langkah Import ke Unity (Oleh Syifa – Programmer)
+## B. Membuka & Menjalankan `UnityProject/` (Untuk Ars & Syifa)
 
-1. **Vuforia Engine SDK:** Ambil file `com.ptc.vuforia.engine-*.tgz` dari **Google Drive tim** (tidak di-commit ke GitHub karena >100 MB), lalu install via *Window → Package Manager → + → Add package from tarball*.
-2. **Import Database Marker:** Double-click file `.unitypackage` di `Vuforia_Markers/Database_UnityPackage/`.
-3. **Import Aset 3D & 2D:** Drag folder `Assets_3D_2D/` ke `Assets/EcoSmartAR/` di Unity.
-   - Pastikan semua gambar di `Sprites_2D/` diset ke **Texture Type: `Sprite (2D and UI)`**.
-   - Jika proyek memakai URP, ekstrak material FBX di Inspector lalu konversi ke `URP/Lit`.
-4. **Setup Multi Image Target + UI:**
-   - Ikuti tabel data dan tempelkan script `RotateObjectAR.cs` serta `MarkerUIController.cs` + `MarkerInfoTarget.cs` dari [Data_Deskripsi_Sampah_FT_UNTIRTA.md](./Data_Deskripsi_Sampah_FT_UNTIRTA.md).
+Proyek Unity lengkap sudah dibangun di **`UnityProject/`** (Unity **2022.3.62f3**, Vuforia **11.4.4**, 3 Scene, seluruh 16 Image Target, serta UI & script C#).
+
+1. **Di PC Ars (Sudah Siap Langsung Play):**
+   - Buka **Unity Hub** → **Add → Add project from disk** → pilih **`E:\EcoSmartAR\UnityProject`**.
+   - Buka **`Scene_01_MainMenu`** (atau langsung **`Scene_02_ModeBelajar_ScanAR`** / **`Scene_03_ModeMain_MiniGame`**) dan tekan **Play** untuk uji coba menggunakan webcam + lembar marker cetak.
+2. **Di PC Syifa (Setelah `git pull` dari GitHub):**
+   - Karena `com.ptc.vuforia.engine-11.4.4.tgz` (~138 MB) di-ignore Git, unduh file tersebut dari **Google Drive tim** (disiapkan di `GDrive_Staging/`) dan taruh ke dalam **`UnityProject/Packages/com.ptc.vuforia.engine-11.4.4.tgz`** sebelum membuka proyek di Unity Hub (`2022.3.62f3`).
+   - Karena `VuforiaConfiguration.asset` berisi License Key pribadi dan ikut di-ignore Git, di Unity pilih menu **Window → Vuforia Configuration** lalu tempel **Vuforia App License Key** milik tim/pribadi.
+   - Database 16 marker (`Assets/StreamingAssets/Vuforia/EcoSmartAR.xml` & `.dat`) serta seluruh scene sudah ikut ter-commit di GitHub, jadi Syifa bisa langsung **Play** atau **Build Android APK** (*File → Build Settings → Android → Switch Platform → Build*).
+   - Jika ingin me-regenerate ulang 3 scene otomatis dari script Editor, klik menu **EcoSmartAR → Build All Scenes**.
 
 ---
 

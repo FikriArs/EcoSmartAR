@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QCARConfig>
+  <Tracking>
+    <ImageTarget name="anorganik_gelasplastik" size="0.100000 0.100000" />
+    <ImageTarget name="anorganik_kardusbekas" size="0.100000 0.100000" />
+    <ImageTarget name="anorganik_kalengminuman" size="0.100000 0.100000" />
+    <ImageTarget name="anorganik_botolplastik" size="0.100000 0.100000" />
+    <ImageTarget name="organik_daunkering" size="0.100000 0.100000" />
+    <ImageTarget name="organik_tulangikan" size="0.100000 0.100000" />
+    <ImageTarget name="organik_sisaapel" size="0.100000 0.100000" />
+    <ImageTarget name="organik_kulitpisang" size="0.100000 0.100000" />
+    <ImageTarget name="b3_baterai" size="0.100000 0.100000" />
+    <ImageTarget name="b3_lampubohlam" size="0.100000 0.100000" />
+    <ImageTarget name="b3_kalengaerosol" size="0.100000 0.100000" />
+    <ImageTarget name="b3_botolobatkimia" size="0.100000 0.100000" />
+    <ImageTarget name="bin_b3" size="0.120000 0.120000" />
+    <ImageTarget name="Bin_Organik" size="0.120000 0.120000" />
+    <ImageTarget name="bin_anorganik" size="0.120000 0.120000" />
+    <ImageTarget name="Arena_3Bins" size="0.180000 0.127237" />
+  </Tracking>
+</QCARConfig>
