@@ -14,4 +14,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/EcoSmartAR/Scenes/Scene_03_ModeMain_MiniGame.unity
     guid: 1e69d8a5e07a96f4897a7a1fee34c10b
+  - enabled: 1
+    path: Assets/EcoSmartAR/Scenes/Scene_04_Markerless_GroundPlane.unity
+    guid: 6a132432c424635428b975b4bf6b96c5
+  - enabled: 1
+    path: Assets/EcoSmartAR/Scenes/Scene_05_VideoAR.unity
+    guid: 0df6aa83cd1d21a44aa56ccdc0c40bb2
   m_configObjects: {}

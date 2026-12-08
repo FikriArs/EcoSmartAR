@@ -485,7 +485,7 @@ def export_fbx(objects: list[bpy.types.Object], filepath: Path) -> None:
         apply_scale_options="FBX_SCALE_ALL",
         axis_forward="-Z",
         axis_up="Y",
-        bake_space_transform=True,
+        bake_space_transform=False,
         object_types={"EMPTY", "MESH"},
         use_mesh_modifiers=True,
         mesh_smooth_type="FACE",
@@ -533,11 +533,7 @@ def main() -> None:
         bucket.parent = root_empty
 
         lid = build_hood_lid_mesh(f"{name}_Lid", mat_solid, mat_inner)
-        # Pivot at bucket collar height (0, 0, 0.64) or keep local origin at (0,0,0) relative to bucket
-        # Shifting lid vertices down by -0.64 so lid object location is (0, 0, 0.64) makes rotation in Unity intuitive!
-        for v in lid.data.vertices:
-            v.co.z -= 0.64
-        lid.location = (0.0, 0.0, 0.64)
+        lid.location = (0.0, 0.0, 0.0)
         lid.parent = bucket
 
         all_set_objects.extend([bucket, lid])
@@ -571,7 +567,9 @@ def main() -> None:
         dup_lid.data = lid.data.copy()
         dup_lid.name = name + "_Lid_Single"
         dup_lid.parent = dup_bucket
-        dup_lid.location = (0.0, 0.0, 0.50)  # 0.64 - 0.14 = 0.50
+        dup_lid.location = (0.0, 0.0, 0.0)
+        for v in dup_lid.data.vertices:
+            v.co.z -= 0.14
         bpy.context.collection.objects.link(dup_lid)
 
         export_fbx([dup_bucket, dup_lid], OUT_BINS_DIR / f"{name}.fbx")

@@ -12,6 +12,8 @@ namespace EcoSmartAR
         [SerializeField] private SceneLoader sceneLoader;
         [SerializeField] private Button btnBelajar;
         [SerializeField] private Button btnMain;
+        [SerializeField] private Button btnMarkerless;
+        [SerializeField] private Button btnVideoAR;
         [SerializeField] private Button btnKeluar;
 
         [Header("Audio Toggle")]
@@ -35,6 +37,8 @@ namespace EcoSmartAR
         {
             if (btnBelajar != null) btnBelajar.onClick.AddListener(() => sceneLoader.LoadModeBelajar());
             if (btnMain != null) btnMain.onClick.AddListener(() => sceneLoader.LoadModeMain());
+            if (btnMarkerless != null) btnMarkerless.onClick.AddListener(() => sceneLoader.LoadMarkerlessAR());
+            if (btnVideoAR != null) btnVideoAR.onClick.AddListener(() => sceneLoader.LoadVideoAR());
             if (btnKeluar != null) btnKeluar.onClick.AddListener(() => sceneLoader.QuitApp());
 
             if (btnSound != null) btnSound.onClick.AddListener(OnToggleSound);

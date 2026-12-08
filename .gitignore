@@ -72,5 +72,7 @@ GDrive_Staging/
 *.avi
 *.mkv
 
-# Explicitly allow the small Vuforia Marker Target Database (~1-2 MB)
+# Explicitly allow the small Vuforia Marker Target Database (~1-2 MB) and in-app Video AR asset
 !Vuforia_Markers/Database_UnityPackage/*.unitypackage
+!UnityProject/Assets/EcoSmartAR/Videos/*.mp4
+!UnityProject/Assets/EcoSmartAR/Videos/*.mp4.meta

@@ -6,22 +6,27 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Video;
 using Vuforia;
 using Image = UnityEngine.UI.Image;
 
 namespace EcoSmartAR.Editor
 {
     /// <summary>
-    /// Automates asset import configuration and builds all 3 EcoSmartAR Unity scenes:
+    /// Automates asset import configuration and builds all 5 EcoSmartAR Unity scenes:
     /// 1. Scene_01_MainMenu
     /// 2. Scene_02_ModeBelajar_ScanAR (16 Vuforia Multi-Image Targets + Rotate + Info UI)
     /// 3. Scene_03_ModeMain_MiniGame (Arena_3Bins + 3 UNTIRTA Bin Zones + 12 Trash Items)
+    /// 4. Scene_04_Markerless_GroundPlane (Vuforia Ground Plane + 16 3D Models + Info UI)
+    /// 5. Scene_05_VideoAR (Video Playback on Arena_3Bins Image Target)
     /// </summary>
     public static class EcoSmartARProjectBuilder
     {
         private const string ModelsRoot = "Assets/EcoSmartAR/Models_3D";
         private const string SpritesRoot = "Assets/EcoSmartAR/Sprites_2D";
         private const string ScenesRoot = "Assets/EcoSmartAR/Scenes";
+        private const string VideosRoot = "Assets/EcoSmartAR/Videos";
+        private const string MaterialsRoot = "Assets/EcoSmartAR/Materials";
         private const string DatasetPath = "Vuforia/EcoSmartAR.xml";
 
         private struct MarkerSpec
@@ -244,17 +249,21 @@ namespace EcoSmartAR.Editor
             string s1 = BuildMainMenuScene();
             string s2 = BuildModeBelajarScanScene();
             string s3 = BuildModeMainMiniGameScene();
+            string s4 = BuildMarkerlessGroundPlaneScene();
+            string s5 = BuildVideoARScene();
 
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(s1, true),
                 new EditorBuildSettingsScene(s2, true),
-                new EditorBuildSettingsScene(s3, true)
+                new EditorBuildSettingsScene(s3, true),
+                new EditorBuildSettingsScene(s4, true),
+                new EditorBuildSettingsScene(s5, true)
             };
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[EcoSmartAR] Successfully built all 3 scenes and BuildSettings!");
+            Debug.Log("[EcoSmartAR] Successfully built all 5 scenes and BuildSettings!");
         }
 
         // -------------------------------------------------------------------
@@ -351,13 +360,17 @@ namespace EcoSmartAR.Editor
             Button btnInfo = CreateSpriteButton("Btn_Info", root, LoadSprite("Buttons/Btn_Icon_Info.png"),
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-75f, -95f), new Vector2(110f, 110f));
 
-            // Center Mode Buttons
+            // Center 2x2 Mode Buttons + Keluar
             Button btnBelajar = CreateSpriteButton("Btn_Belajar", root, LoadSprite("Buttons/Btn_Belajar.png"),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-235f, -95f), new Vector2(400f, 115f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-235f, -35f), new Vector2(390f, 108f));
             Button btnMain = CreateSpriteButton("Btn_Main", root, LoadSprite("Buttons/Btn_Main.png"),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(235f, -95f), new Vector2(400f, 115f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(235f, -35f), new Vector2(390f, 108f));
+            Button btnMarkerless = CreateLabeledBlankButton("Btn_Markerless", root, LoadSprite("Buttons/Btn_Blank_Yellow.png"),
+                "MARKERLESS AR", new Vector2(-235f, -160f), new Vector2(390f, 108f));
+            Button btnVideoAR = CreateLabeledBlankButton("Btn_VideoAR", root, LoadSprite("Buttons/Btn_Blank_Blue.png"),
+                "VIDEO AR", new Vector2(235f, -160f), new Vector2(390f, 108f));
             Button btnKeluar = CreateSpriteButton("Btn_Keluar", root, LoadSprite("Buttons/Btn_Keluar.png"),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -255f), new Vector2(330f, 96f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -295f), new Vector2(320f, 92f));
 
             // Footer credit text
             Text footer = CreateText("Txt_Footer", root, "Kelompok - Kelas B  |  Edukasi Pemilahan Sampah FT UNTIRTA", 26, TextAnchor.MiddleCenter, Color.white);
@@ -370,6 +383,8 @@ namespace EcoSmartAR.Editor
             so.FindProperty("sceneLoader").objectReferenceValue = loader;
             so.FindProperty("btnBelajar").objectReferenceValue = btnBelajar;
             so.FindProperty("btnMain").objectReferenceValue = btnMain;
+            so.FindProperty("btnMarkerless").objectReferenceValue = btnMarkerless;
+            so.FindProperty("btnVideoAR").objectReferenceValue = btnVideoAR;
             so.FindProperty("btnKeluar").objectReferenceValue = btnKeluar;
             so.FindProperty("btnSound").objectReferenceValue = btnSound;
             so.FindProperty("imgSoundIcon").objectReferenceValue = btnSound.GetComponent<Image>();
@@ -576,6 +591,7 @@ namespace EcoSmartAR.Editor
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(80f, -80f), new Vector2(100f, 100f));
 
             Image scorePill = CreateImage("HUD_ScorePill", root, LoadSprite("Panels/HUD_ScorePill.png"));
+            scorePill.preserveAspect = false;
             SetAnchoredRect(scorePill.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-240f, -80f), new Vector2(400f, 92f));
             Text txtScore = CreateText("Txt_Score", scorePill.rectTransform, "SKOR: 0  |  ITEM 1/6", 28, TextAnchor.MiddleCenter, Color.white);
             txtScore.fontStyle = FontStyle.Bold;
@@ -583,6 +599,7 @@ namespace EcoSmartAR.Editor
 
             // Current Item prompt banner at top-center
             Image itemPill = CreateImage("HUD_ItemPill", root, LoadSprite("Panels/HUD_ScorePill.png"));
+            itemPill.preserveAspect = false;
             SetAnchoredRect(itemPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(540f, 88f));
             Text txtCurrItem = CreateText("Txt_CurrentItem", itemPill.rectTransform, "Arahkan kamera ke Marker Arena", 26, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.55f));
             txtCurrItem.fontStyle = FontStyle.Bold;
@@ -693,6 +710,328 @@ namespace EcoSmartAR.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
 
             string path = $"{ScenesRoot}/Scene_03_ModeMain_MiniGame.unity";
+            EditorSceneManager.SaveScene(scene, path);
+            return path;
+        }
+
+        // -------------------------------------------------------------------
+        // 5. SCENE 4: MARKERLESS AR (VUFORIA GROUND PLANE)
+        // -------------------------------------------------------------------
+
+        private static string BuildMarkerlessGroundPlaneScene()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            CreateDirectionalLight();
+            CreateEventSystem();
+            CreateARCamera();
+
+            GameObject audioObj = new GameObject("AudioFeedbackSynthesizer");
+            audioObj.AddComponent<AudioFeedbackSynthesizer>();
+
+            // Ground Plane Stage
+            GameObject stageObj = new GameObject("Ground Plane Stage");
+            AnchorBehaviour anchorStage = stageObj.AddComponent<AnchorBehaviour>();
+            SerializedObject stageSo = new SerializedObject(anchorStage);
+            SetProp(stageSo, "mInitializedInEditor", true);
+            SetProp(stageSo, "mSelectedStageType", 0);
+            stageSo.ApplyModifiedPropertiesWithoutUndo();
+            stageObj.AddComponent<DefaultObserverEventHandler>();
+
+            GameObject contentContainer = new GameObject("ContentContainer");
+            contentContainer.transform.SetParent(stageObj.transform, false);
+            contentContainer.transform.localPosition = Vector3.zero;
+
+            // Plane Finder + Content Positioning
+            GameObject pfObj = new GameObject("Plane Finder");
+            PlaneFinderBehaviour pf = pfObj.AddComponent<PlaneFinderBehaviour>();
+            ContentPositioningBehaviour cp = pfObj.AddComponent<ContentPositioningBehaviour>();
+            cp.AnchorStage = anchorStage;
+            cp.DuplicateStage = false;
+
+            GameObject indicatorPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Packages/com.ptc.vuforia.engine/Vuforia/Prefabs/DefaultPlaneIndicator.prefab"
+            );
+            if (indicatorPrefab != null)
+            {
+                SerializedObject pfSo = new SerializedObject(pf);
+                SerializedProperty pInd = pfSo.FindProperty("PlaneIndicator") ?? pfSo.FindProperty("mPlaneIndicator");
+                if (pInd != null)
+                {
+                    pInd.objectReferenceValue = indicatorPrefab;
+                    pfSo.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
+
+            // Controller
+            GameObject ctrlObj = new GameObject("MarkerlessARController");
+            SceneLoader loader = ctrlObj.AddComponent<SceneLoader>();
+            MarkerlessARController ctrl = ctrlObj.AddComponent<MarkerlessARController>();
+
+            // HUD Canvas
+            Canvas canvas = CreateScreenCanvas("Markerless_HUD_Canvas");
+            RectTransform root = canvas.GetComponent<RectTransform>();
+
+            Button btnBack = CreateSpriteButton("Btn_Back", root, LoadSprite("Buttons/Btn_Icon_Back.png"),
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(80f, -80f), new Vector2(100f, 100f));
+
+            // Top counter pill
+            Image topPill = CreateImage("HUD_ObjectCounterPill", root, LoadSprite("Panels/HUD_ScorePill.png"));
+            topPill.preserveAspect = false;
+            SetAnchoredRect(topPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(680f, 88f));
+            Text txtCounter = CreateText("Txt_IndexCounter", topPill.rectTransform, "OBJEK 1/16: Arena 3 Tong Sampah UNTIRTA", 24, TextAnchor.MiddleCenter, Color.white);
+            txtCounter.fontStyle = FontStyle.Bold;
+            SetAnchoredRect(txtCounter.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 64f));
+
+            // Right side Rotate, Scale +, Scale -, Reset buttons
+            Button btnRotate = CreateSpriteButton("Btn_Rotate", root, LoadSprite("Buttons/Btn_Icon_Rotate.png"),
+                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-85f, 145f), new Vector2(104f, 104f));
+            Text txtRotate = CreateText("Txt_RotateStatus", btnRotate.GetComponent<RectTransform>(), "Putar: ON", 20, TextAnchor.MiddleCenter, Color.white);
+            SetAnchoredRect(txtRotate.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, -22f), new Vector2(160f, 34f));
+
+            Button btnScaleUp = CreateLabeledBlankButton("Btn_ScaleUp", root, LoadSprite("Buttons/Btn_Blank_Green.png"),
+                "+ BESAR", new Vector2(0f, 0f), new Vector2(160f, 64f));
+            SetAnchoredRect(btnScaleUp.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-95f, 20f), new Vector2(150f, 64f));
+
+            Button btnScaleDown = CreateLabeledBlankButton("Btn_ScaleDown", root, LoadSprite("Buttons/Btn_Blank_Blue.png"),
+                "- KECIL", new Vector2(0f, 0f), new Vector2(160f, 64f));
+            SetAnchoredRect(btnScaleDown.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-95f, -55f), new Vector2(150f, 64f));
+
+            Button btnReset = CreateLabeledBlankButton("Btn_Reset", root, LoadSprite("Buttons/Btn_Blank_Red.png"),
+                "RESET", new Vector2(0f, 0f), new Vector2(160f, 64f));
+            SetAnchoredRect(btnReset.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-95f, -130f), new Vector2(150f, 64f));
+
+            // Left/Right model switchers at top-right / bottom corners
+            Button btnPrevObj = CreateLabeledBlankButton("Btn_PrevObj", root, LoadSprite("Buttons/Btn_Blank_Blue.png"),
+                "< SEBELUM", new Vector2(0f, 0f), new Vector2(210f, 76f));
+            SetAnchoredRect(btnPrevObj.GetComponent<RectTransform>(), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(125f, 0f), new Vector2(205f, 76f));
+
+            Button btnNextObj = CreateLabeledBlankButton("Btn_NextObj", root, LoadSprite("Buttons/Btn_Blank_Green.png"),
+                "LANJUT >", new Vector2(0f, 0f), new Vector2(210f, 76f));
+            SetAnchoredRect(btnNextObj.GetComponent<RectTransform>(), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(125f, -92f), new Vector2(205f, 76f));
+
+            // Surface Scan Prompt + Place Button (before placement)
+            Image promptImg = CreateImage("Panel_SurfacePrompt", root, LoadSprite("Panels/HUD_ScorePill.png"));
+            promptImg.preserveAspect = false;
+            SetAnchoredRect(promptImg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 165f), new Vector2(980f, 108f));
+            Text txtPrompt = CreateText("Txt_Prompt", promptImg.rectTransform,
+                "MARKERLESS AR: Arahkan kamera ke meja/lantai (atau kertas Ground Plane), lalu ketuk layar.",
+                23, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.55f));
+            txtPrompt.fontStyle = FontStyle.Bold;
+            SetAnchoredRect(txtPrompt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 86f));
+
+            Button btnPlaceHere = CreateLabeledBlankButton("Btn_PlaceHere", root, LoadSprite("Buttons/Btn_Blank_Green.png"),
+                "LETAKKAN OBJEK", new Vector2(0f, 0f), new Vector2(360f, 82f));
+            SetAnchoredRect(btnPlaceHere.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 64f), new Vector2(360f, 82f));
+
+            // Info Panel (after placement: Nama + Hint + Deskripsi)
+            Image panelInfo = CreateImage("Panel_Info", root, LoadSprite("Panels/Panel_ScanInfo_Template.png"));
+            SetAnchoredRect(panelInfo.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 165f), new Vector2(980f, 310f));
+            RectTransform infoRt = panelInfo.rectTransform;
+
+            Text txtNama = CreateText("Txt_NamaObjek", infoRt, "NAMA OBJEK", 32, TextAnchor.MiddleCenter, Color.white);
+            txtNama.fontStyle = FontStyle.Bold;
+            SetAnchoredRect(txtNama.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(880f, 60f));
+
+            Image hintBadge = CreateImage("Img_HintBadge", infoRt, LoadSprite("Panels/Badge_Hint_TongHijau.png"));
+            SetAnchoredRect(hintBadge.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f), new Vector2(510f, 70f));
+
+            Text txtKategori = CreateText("Txt_Kategori", infoRt, "Kategori: Tong Hijau (Organik)", 23, TextAnchor.MiddleCenter, new Color(0.13f, 0.22f, 0.16f));
+            txtKategori.fontStyle = FontStyle.Bold;
+            SetAnchoredRect(txtKategori.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -18f), new Vector2(880f, 40f));
+
+            Text txtDesc = CreateText("Txt_Deskripsi", infoRt, "Deskripsi objek.", 22, TextAnchor.UpperCenter, new Color(0.20f, 0.26f, 0.22f));
+            SetAnchoredRect(txtDesc.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 58f), new Vector2(880f, 86f));
+
+            // Wire MarkerlessARController
+            SerializedObject so = new SerializedObject(ctrl);
+            so.FindProperty("planeFinder").objectReferenceValue = pf;
+            so.FindProperty("contentPositioning").objectReferenceValue = cp;
+            so.FindProperty("contentContainer").objectReferenceValue = contentContainer.transform;
+            so.FindProperty("sceneLoader").objectReferenceValue = loader;
+            so.FindProperty("btnBack").objectReferenceValue = btnBack;
+            so.FindProperty("btnPrevObj").objectReferenceValue = btnPrevObj;
+            so.FindProperty("btnNextObj").objectReferenceValue = btnNextObj;
+            so.FindProperty("btnRotateToggle").objectReferenceValue = btnRotate;
+            so.FindProperty("txtRotateStatus").objectReferenceValue = txtRotate;
+            so.FindProperty("btnScaleUp").objectReferenceValue = btnScaleUp;
+            so.FindProperty("btnScaleDown").objectReferenceValue = btnScaleDown;
+            so.FindProperty("btnReset").objectReferenceValue = btnReset;
+            so.FindProperty("panelSurfacePrompt").objectReferenceValue = promptImg.gameObject;
+            so.FindProperty("txtPrompt").objectReferenceValue = txtPrompt;
+            so.FindProperty("btnPlaceHere").objectReferenceValue = btnPlaceHere;
+            so.FindProperty("panelInfo").objectReferenceValue = panelInfo.gameObject;
+            so.FindProperty("txtNamaObjek").objectReferenceValue = txtNama;
+            so.FindProperty("txtKategori").objectReferenceValue = txtKategori;
+            so.FindProperty("txtDeskripsi").objectReferenceValue = txtDesc;
+            so.FindProperty("txtIndexCounter").objectReferenceValue = txtCounter;
+            so.FindProperty("imgHintBadge").objectReferenceValue = hintBadge;
+            so.FindProperty("badgeTongHijau").objectReferenceValue = LoadSprite("Panels/Badge_Hint_TongHijau.png");
+            so.FindProperty("badgeTongKuning").objectReferenceValue = LoadSprite("Panels/Badge_Hint_TongKuning.png");
+            so.FindProperty("badgeTongMerah").objectReferenceValue = LoadSprite("Panels/Badge_Hint_TongMerah.png");
+
+            SerializedProperty itemsProp = so.FindProperty("showcaseItems");
+            SerializedProperty scalesProp = so.FindProperty("baseModelScales");
+            itemsProp.arraySize = AllMarkers.Length;
+            scalesProp.arraySize = AllMarkers.Length;
+            for (int i = 0; i < AllMarkers.Length; i++)
+            {
+                MarkerSpec m = AllMarkers[i];
+                SerializedProperty elem = itemsProp.GetArrayElementAtIndex(i);
+                elem.FindPropertyRelative("targetName").stringValue = m.TargetName;
+                elem.FindPropertyRelative("displayName").stringValue = m.DisplayName;
+                elem.FindPropertyRelative("category").enumValueIndex = (int)m.Category;
+                elem.FindPropertyRelative("shortFact").stringValue = m.Description;
+                elem.FindPropertyRelative("wrongExplanation").stringValue = m.WrongHint;
+                elem.FindPropertyRelative("modelPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelsRoot}/{m.ModelRelPath}");
+
+                float gpScale = (i == 0) ? 0.11f : (i <= 3 ? 0.12f : 0.36f);
+                scalesProp.GetArrayElementAtIndex(i).floatValue = gpScale;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            string path = $"{ScenesRoot}/Scene_04_Markerless_GroundPlane.unity";
+            EditorSceneManager.SaveScene(scene, path);
+            return path;
+        }
+
+        // -------------------------------------------------------------------
+        // 6. SCENE 5: VIDEO AR (VIDEO PLAYBACK ON ARENA_3BINS MARKER)
+        // -------------------------------------------------------------------
+
+        private static string BuildVideoARScene()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            CreateDirectionalLight();
+            CreateEventSystem();
+            CreateARCamera();
+
+            GameObject audioObj = new GameObject("AudioFeedbackSynthesizer");
+            audioObj.AddComponent<AudioFeedbackSynthesizer>();
+
+            // Ensure Materials folder exists
+            if (!AssetDatabase.IsValidFolder(MaterialsRoot))
+            {
+                AssetDatabase.CreateFolder("Assets/EcoSmartAR", "Materials");
+            }
+
+            Material frameMat = new Material(Shader.Find("Unlit/Color"));
+            frameMat.color = new Color(0.08f, 0.12f, 0.09f, 1f);
+            AssetDatabase.CreateAsset(frameMat, $"{MaterialsRoot}/Mat_ARVideoFrame.mat");
+
+            Material screenMat = new Material(Shader.Find("Unlit/Texture"));
+            AssetDatabase.CreateAsset(screenMat, $"{MaterialsRoot}/Mat_ARVideoScreen.mat");
+
+            MarkerSpec arenaSpec = AllMarkers[0];
+            GameObject targetObj = CreateVuforiaImageTarget(
+                "ImageTarget_VideoAR_Arena",
+                arenaSpec.TargetName,
+                arenaSpec.Width,
+                arenaSpec.Height,
+                Vector3.zero,
+                out DefaultObserverEventHandler observer
+            );
+
+            // Thin frame backdrop quad
+            GameObject frameQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            frameQuad.name = "VideoScreenFrame";
+            UnityEngine.Object.DestroyImmediate(frameQuad.GetComponent<Collider>());
+            frameQuad.transform.SetParent(targetObj.transform, false);
+            frameQuad.transform.localPosition = new Vector3(0f, 0.002f, 0f);
+            frameQuad.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            frameQuad.transform.localScale = new Vector3(0.188f, 0.110f, 1f);
+            frameQuad.GetComponent<MeshRenderer>().sharedMaterial = frameMat;
+
+            // 16:9 AR Video Playback Quad
+            GameObject videoQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            videoQuad.name = "ARVideoQuad";
+            UnityEngine.Object.DestroyImmediate(videoQuad.GetComponent<Collider>());
+            videoQuad.transform.SetParent(targetObj.transform, false);
+            videoQuad.transform.localPosition = new Vector3(0f, 0.004f, 0f);
+            videoQuad.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            videoQuad.transform.localScale = new Vector3(0.180f, 0.10125f, 1f);
+            MeshRenderer vidRend = videoQuad.GetComponent<MeshRenderer>();
+            vidRend.sharedMaterial = screenMat;
+
+            AudioSource vidAudio = videoQuad.AddComponent<AudioSource>();
+            vidAudio.playOnAwake = false;
+
+            VideoPlayer vp = videoQuad.AddComponent<VideoPlayer>();
+            VideoClip clip = AssetDatabase.LoadAssetAtPath<VideoClip>($"{VideosRoot}/EcoSmartAR_Edukasi_FT_UNTIRTA.mp4");
+            if (clip != null)
+            {
+                Debug.Log($"[EcoSmartAR] Imported VideoClip: {clip.name}, length={clip.length:F1}s, size={clip.width}x{clip.height}");
+            }
+            else
+            {
+                Debug.LogWarning($"[EcoSmartAR] Could not load VideoClip at {VideosRoot}/EcoSmartAR_Edukasi_FT_UNTIRTA.mp4");
+            }
+            vp.clip = clip;
+            vp.playOnAwake = false;
+            vp.isLooping = true;
+            vp.renderMode = VideoRenderMode.MaterialOverride;
+            vp.targetMaterialRenderer = vidRend;
+            vp.targetMaterialProperty = "_MainTex";
+            vp.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            vp.SetTargetAudioSource(0, vidAudio);
+
+            // Controller & HUD
+            GameObject ctrlObj = new GameObject("ARVideoPlaybackController");
+            SceneLoader loader = ctrlObj.AddComponent<SceneLoader>();
+            ARVideoPlaybackController ctrl = ctrlObj.AddComponent<ARVideoPlaybackController>();
+
+            Canvas canvas = CreateScreenCanvas("VideoAR_HUD_Canvas");
+            RectTransform root = canvas.GetComponent<RectTransform>();
+
+            Button btnBack = CreateSpriteButton("Btn_Back", root, LoadSprite("Buttons/Btn_Icon_Back.png"),
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(80f, -80f), new Vector2(100f, 100f));
+
+            Image reticle = CreateImage("HUD_ScanReticle", root, LoadSprite("Panels/HUD_ScanReticle.png"));
+            SetAnchoredRect(reticle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(460f, 460f));
+            Image markerLost = CreateImage("Panel_MarkerLost", root, LoadSprite("Panels/Panel_MarkerLost.png"));
+            SetAnchoredRect(markerLost.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 155f), new Vector2(780f, 254f));
+
+            // Bottom video control bar when marker detected
+            Image controlsPanel = CreateImage("Panel_VideoControls", root, LoadSprite("Panels/HUD_ScorePill.png"));
+            controlsPanel.preserveAspect = false;
+            SetAnchoredRect(controlsPanel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 95f), new Vector2(1060f, 145f));
+            RectTransform ctrlRt = controlsPanel.rectTransform;
+
+            Text txtTitle = CreateText("Txt_VideoTitle", ctrlRt, "VIDEO EDUKASI: PEMILAHAN SAMPAH FT UNTIRTA", 24, TextAnchor.MiddleCenter, Color.white);
+            txtTitle.fontStyle = FontStyle.Bold;
+            SetAnchoredRect(txtTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(980f, 40f));
+
+            Button btnPlayPause = CreateLabeledBlankButton("Btn_PlayPause", ctrlRt, LoadSprite("Buttons/Btn_Blank_Green.png"),
+                "JEDA", new Vector2(-210f, -20f), new Vector2(240f, 68f));
+            Text txtPlayPause = btnPlayPause.GetComponentInChildren<Text>();
+
+            Button btnRestart = CreateLabeledBlankButton("Btn_Restart", ctrlRt, LoadSprite("Buttons/Btn_Blank_Yellow.png"),
+                "ULANGI", new Vector2(70f, -20f), new Vector2(240f, 68f));
+
+            Button btnMute = CreateSpriteButton("Btn_Mute", ctrlRt, LoadSprite("Buttons/Btn_Icon_SoundOn.png"),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(275f, -20f), new Vector2(76f, 76f));
+
+            SerializedObject so = new SerializedObject(ctrl);
+            so.FindProperty("markerObserver").objectReferenceValue = observer;
+            so.FindProperty("videoPlayer").objectReferenceValue = vp;
+            so.FindProperty("videoAudio").objectReferenceValue = vidAudio;
+            so.FindProperty("sceneLoader").objectReferenceValue = loader;
+            so.FindProperty("btnBack").objectReferenceValue = btnBack;
+            so.FindProperty("panelMarkerLost").objectReferenceValue = markerLost.gameObject;
+            so.FindProperty("hudScanReticle").objectReferenceValue = reticle.gameObject;
+            so.FindProperty("panelVideoControls").objectReferenceValue = controlsPanel.gameObject;
+            so.FindProperty("txtVideoTitle").objectReferenceValue = txtTitle;
+            so.FindProperty("btnPlayPause").objectReferenceValue = btnPlayPause;
+            so.FindProperty("txtPlayPauseLabel").objectReferenceValue = txtPlayPause;
+            so.FindProperty("btnRestart").objectReferenceValue = btnRestart;
+            so.FindProperty("btnMute").objectReferenceValue = btnMute;
+            so.FindProperty("imgMuteIcon").objectReferenceValue = btnMute.GetComponent<Image>();
+            so.FindProperty("spriteSoundOn").objectReferenceValue = LoadSprite("Buttons/Btn_Icon_SoundOn.png");
+            so.FindProperty("spriteSoundOff").objectReferenceValue = LoadSprite("Buttons/Btn_Icon_SoundOff.png");
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            string path = $"{ScenesRoot}/Scene_05_VideoAR.unity";
             EditorSceneManager.SaveScene(scene, path);
             return path;
         }
