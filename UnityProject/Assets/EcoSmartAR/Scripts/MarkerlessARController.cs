@@ -97,13 +97,22 @@ namespace EcoSmartAR
                 }
                 else if (Input.GetMouseButtonDown(0))
                 {
-                    bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-                    if (!overUI)
+                    if (!IsPointerOverUI())
                     {
                         planeFinder.PerformHitTest(Input.mousePosition);
                     }
                 }
             }
+        }
+
+        private static bool IsPointerOverUI()
+        {
+            if (EventSystem.current == null) return false;
+            if (Input.touchCount > 0)
+            {
+                return EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId);
+            }
+            return EventSystem.current.IsPointerOverGameObject();
         }
 
         private void OnAutomaticHit(HitTestResult result)
